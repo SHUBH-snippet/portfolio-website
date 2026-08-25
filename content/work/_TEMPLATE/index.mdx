@@ -1,0 +1,78 @@
+{/*
+  ───────────────────────────────────────────────────────────────────────────
+  CASE STUDY TEMPLATE
+
+  To add a project:
+
+    1. cp -r content/work/_TEMPLATE content/work/<your-slug>
+    2. Add a matching entry to content/work/projects.ts — the slug must be
+       identical, and `sample: false` if it actually shipped.
+    3. Write content/work/<your-slug>/architecture.ts (copy this folder's).
+    4. Register it in content/work/architectures.ts.
+    5. Write the prose below. Delete every comment as you go.
+
+  Rules the build enforces, so you find out at `next build` and not in
+  production (see lib/work.ts):
+
+    · No frontmatter. Title, year, role, stack and links live in projects.ts
+      so the grid, sitemap and OG images can read them without opening MDX.
+    · Start headings at "## ". The page template renders the <h1>.
+    · <Architecture /> must appear. A case study without its diagram is
+      missing the only thing this site does that others don't.
+
+  This directory is skipped by the loader, so it never becomes a route.
+  ───────────────────────────────────────────────────────────────────────────
+*/}
+
+## The problem
+
+{/* Three or four sentences. Be concrete and specific: name the constraint that
+    actually forced your hand, in the terms a working engineer would use.
+
+    A useful test — could a reader who has never seen this project explain, in
+    one sentence, why the obvious approach doesn't work here? If not, the
+    problem statement isn't doing its job yet. */}
+
+<Architecture />
+
+## {/* The first real decision — name it as a claim, not a topic */}
+
+{/* One or two decisions get a section of their own. Structure that works:
+
+      · what the obvious approach was, and why it failed
+      · what you chose instead
+      · what that choice cost you
+
+    The third part is the one people skip and the one that earns trust. Every
+    real decision costs something; naming the cost is what separates a decision
+    from a preference. */}
+
+```ts title="path/to/file.ts" showLineNumbers {4-6}
+// ONE excerpt per case study, and make it the interesting one — the three lines
+// where the decision above actually lives. Not a file dump, not boilerplate.
+//
+// Fence options: title="…"  showLineNumbers  {1,4-6} highlights lines,
+// /needle/ highlights a substring. Languages: ts tsx js sql bash json yaml.
+export function theInterestingPart() {}
+```
+
+{/* Then say what the excerpt shows. Point at the specific line that carries the
+    decision — the reader is skimming, and code without a claim attached is just
+    texture. */}
+
+## What I would do differently
+
+{/* THE MOST VALUABLE SECTION ON THE PAGE. Two or three items, each a bolded
+    claim followed by why.
+
+    Write these as real revisions, not humblebrags. "I'd add more tests" says
+    nothing. "I chose Pub/Sub because I already knew it, which is not a reason"
+    says you can evaluate your own work — which is the entire signal a hiring
+    manager is reading this page for. */}
+
+## What I took from it
+
+{/* One paragraph. The transferable lesson, stated plainly — something that
+    would change how you approach the *next* project, not a summary of this one.
+    If it could be pasted into any other case study unchanged, it's too generic
+    to be worth the space. */}

@@ -1,0 +1,28 @@
+# Line endings, pinned so they don't depend on anyone's local git config.
+#
+# Without this, a contributor whose `core.autocrlf` differs from the last one's
+# produces a diff that touches every line of every file — and the real change
+# becomes unreviewable. Text is stored as LF in the repo and checked out as LF
+# everywhere, which every editor this project's toolchain assumes handles fine.
+* text=auto eol=lf
+
+# Binary. Never normalized, never diffed as text.
+*.ttf  binary
+*.otf  binary
+*.woff binary
+*.woff2 binary
+*.pdf  binary
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.webp binary
+*.mp4  binary
+*.ico  binary
+
+# Generated — collapse it in PR diffs. Still committed: the lockfile is the only
+# record of what actually got installed.
+package-lock.json linguist-generated=true diff=none
+
+# GitHub's language stats otherwise report this as a CSS project, because
+# Tailwind's layer declarations and the enumerated keyframes are long.
+app/globals.css linguist-detectable=false

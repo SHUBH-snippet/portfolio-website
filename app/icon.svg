@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Favicon. Next picks `app/icon.svg` up by convention and emits the <link rel="icon">
+  tag, which also stops the browser's default /favicon.ico probe — that request was
+  404ing and logging a console error on every page load.
+
+  Drawn as a terminal prompt rather than initials: `profile.ts` ships with a
+  placeholder name, and a monogram would render "YN" until someone fixed it. This
+  says the same thing about the site and needs no editing.
+
+  One shape, no detail below ~2px. The chevron and the caret are both 3 units thick
+  on a 32-unit canvas, which survives being resampled to 16×16 in a tab strip; a
+  hairline version of the same mark turns to mush there.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="7" fill="#0b0d10" />
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#2f3743" />
+  <path
+    d="M10 11.5 L15 16 L10 20.5"
+    fill="none"
+    stroke="#5ee6a8"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path d="M18 21.5 H23" fill="none" stroke="#5ee6a8" stroke-width="3" stroke-linecap="round" />
+</svg>

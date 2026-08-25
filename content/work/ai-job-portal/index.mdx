@@ -1,0 +1,116 @@
+## The problem
+
+A job portal has two users who want opposite things. A seeker wants a short list
+they can actually read. A recruiter wants to see everyone, sorted by whatever they
+care about today. Building for one of them makes the product worse for the other,
+and the first version of this was built entirely for the seeker.
+
+The word that caused the most trouble was **AI**. It is the easiest word to put on
+a project and the hardest one to defend in a room, so before writing the matching
+code I made myself answer a narrower question: given a posting and a profile, what
+is the number, and can I explain it to the person it ranked last?
+
+<Architecture />
+
+## What "AI-powered" honestly means here
+
+There is no model in this. I had no labelled outcome data — nobody had been hired
+through it, so there was nothing to learn from — and no way to evaluate a model if
+I had trained one. A recommender with no evaluation set is not a feature, it is a
+random number with good branding.
+
+So the matcher is a scoring pass over structured fields, and the structure is what
+makes it work at all. Skills are stored as a normalised array on both sides rather
+than as free text in a description, which turns the central question into set
+overlap instead of language understanding:
+
+```js title="server/match.js" showLineNumbers {14-21}
+const WEIGHTS = { required: 3, preferred: 1 }
+
+/**
+ * Scores a profile against a posting. Deliberately returns the breakdown, not
+ * just the total — every number on the seeker's screen has to be explainable,
+ * and a score I cannot decompose is a score I cannot debug either.
+ */
+export function scoreMatch(posting, profile) {
+  const have = new Set(profile.skills)                       // already normalised on write
+  const reasons = []
+
+  let earned = 0
+  let possible = 0
+  for (const { name, level } of posting.skills) {
+    const weight = WEIGHTS[level] ?? WEIGHTS.preferred
+    possible += weight
+    if (have.has(name)) {
+      earned += weight
+      reasons.push({ skill: name, level })
+    }
+  }
+
+  // A posting listing no skills would divide by zero and, worse, would rank
+  // first for everybody. Score it neutrally instead of excluding it.
+  const skillFit = possible === 0 ? 0.5 : earned / possible
+  const seniorityFit = clamp01(1 - Math.abs(posting.yearsMin - profile.years) / 5)
+  const localFit = posting.remote || posting.city === profile.city ? 1 : 0.4
+
+  return {
+    score: Math.round((skillFit * 0.7 + seniorityFit * 0.2 + localFit * 0.1) * 100),
+    reasons,
+  }
+}
+```
+
+Three properties I care about more than sophistication: it is deterministic, so
+the same inputs give the same answer and a bug is reproducible; it returns
+`reasons`, so the UI can say *matched on React, Node, MongoDB* instead of showing
+a bare percentage nobody trusts; and the weights sit in one object at the top,
+which is the only reason tuning it was possible at all.
+
+The limitation is exactly where you would expect. `React` and `React.js` are
+different skills to it unless normalised on write, and it cannot read the half of
+a posting that is written in sentences. That is the part worth adding embeddings
+for — not the part it already does well.
+
+## Where the dashboard got slow
+
+Search worked fine while there were fifty postings and stopped being fine well
+before there were a few thousand. Two separate causes, which took me longer than
+it should have to untangle because they looked like one:
+
+- **The query was scanning the collection.** Filtering on fields with no index
+  meant every keystroke read every document. Adding a compound index on the pair
+  the dashboard actually filters by — status and posting, in that order — was the
+  entire fix, and I only found it by reading the query plan rather than guessing.
+- **The recruiter list was unbounded.** It loaded every application for a posting
+  so it could show a count. A successful posting therefore made its own dashboard
+  slower, which is the wrong direction for a metric to move.
+
+The index taught me the more general lesson: indexes follow from the queries you
+actually run, and you cannot design them up front from the schema alone. I had
+guessed at three, and the one that mattered was not among them.
+
+## What I would do differently
+
+**Split the data store.** Postings genuinely suit a document model — every
+recruiter wants different fields. Applications and users do not: they are
+relationships, and I enforced every one of them in application code because Mongo
+would not do it for me. Postgres for those two collections and Mongo for postings
+is the version I would build now. I used one database because it was the one I was
+learning, which is a reason to try something, not a reason to keep it.
+
+**Normalise skills at the boundary, not in the matcher.** Storing whatever the
+user typed and cleaning it up on read means every consumer has to clean it up, and
+one of them eventually will not.
+
+**Count in the same query as the rows.** Two round trips let the badge disagree
+with the list underneath it. MongoDB has an aggregation stage that returns both at
+once and I did not know it existed.
+
+## What I took from it
+
+Saying plainly what a system does is worth more than making it sound clever. The
+version of this project where the matcher is described as AI is the version I
+cannot defend past the second follow-up question; the version where it is a
+weighted scoring pass with a stated limitation is one I can talk about for an
+hour. Choosing the second was the best decision in the project, and it was an
+editorial decision rather than a technical one.
