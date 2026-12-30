@@ -70,9 +70,9 @@ export function createKeyboardMotion(
     const [centerX, centerY, centerZ] = scene.document.camera.target;
     // Beside the experience cards when the margin is wide enough, otherwise out of the way.
     const margin = section === "experience" && window.innerWidth >= 1280;
-    const size = section === "experience" ? (margin ? 0.36 : 0.001) : fit * (section === "hero" ? 0.8 : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
+    const size = section === "experience" ? (margin ? 0.36 : 0.001) : mobile && section === "hero" ? Math.min(fit * 0.8, 0.5) : fit * (section === "hero" ? 0.8 : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
     const right = margin ? (window.innerWidth / window.innerHeight) * 4 : !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
-    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? -0.8 : 0;
+    const up = mobile && section === "hero" ? -2.1 : section === "contact" ? -0.8 : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {
